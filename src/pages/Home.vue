@@ -1869,7 +1869,7 @@ const submitWithdraw = async () => {
             </button> -->
             <button 
               @click="showLeaderboard = true"
-              class="px-3 py-1 rounded-full bg-white/5 text-[9px] text-blue-500 uppercase tracking-widest hover:bg-white/10 transition-all font-bold border border-blue-500/20 flex items-center gap-2"
+              class="px-3 py-1 rounded-full bg-white/5 text-[9px] text-amber-400 uppercase tracking-widest hover:bg-white/10 transition-all font-bold border border-amber-500/20 flex items-center gap-2"
             >
               <Trophy class="w-3 h-3" />
               排行榜
