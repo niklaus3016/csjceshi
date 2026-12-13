@@ -1733,7 +1733,7 @@ const submitWithdraw = async () => {
             <div 
               class="absolute inset-0 blur-3xl rounded-full transition-all duration-1000"
               :class="[
-                isWatching ? 'bg-blue-500 opacity-60 scale-110' : 'bg-amber-400 opacity-30 scale-100',
+                isWatching ? 'bg-blue-500 opacity-60 scale-110' : 'bg-blue-400 opacity-30 scale-100',
                 'animate-pulse'
               ]"
             />
@@ -1747,14 +1747,14 @@ const submitWithdraw = async () => {
                   ? 'bg-zinc-900/80 border-zinc-600 text-zinc-600 cursor-not-allowed' 
                   : deviceStatus.isLimited
                   ? 'bg-zinc-900/80 border-red-600 text-red-400 cursor-not-allowed' 
-                  : 'bg-black border-amber-400 text-amber-400 shadow-[0_20px_50px_rgba(251,191,36,0.3)]'
+                  : 'bg-black border-blue-400 text-blue-400 shadow-[0_20px_50px_rgba(59,130,246,0.3)]'
               ]"
             >
               <div :class="{ 'animate-spin': isWatching }" class="mb-5">
-                <PlayCircle class="w-16 h-16" :class="isWatching ? 'text-zinc-500' : deviceStatus.isLimited ? 'text-red-400' : 'text-amber-400'" />
+                <PlayCircle class="w-16 h-16" :class="isWatching ? 'text-zinc-500' : deviceStatus.isLimited ? 'text-red-400' : 'text-blue-400'" />
               </div>
               <div class="text-center">
-                <span class="block text-base font-black uppercase tracking-widest leading-none" :class="isWatching ? 'text-zinc-500' : deviceStatus.isLimited ? 'text-red-400' : 'text-amber-400'">
+                <span class="block text-base font-black uppercase tracking-widest leading-none" :class="isWatching ? 'text-zinc-500' : deviceStatus.isLimited ? 'text-red-400' : 'text-blue-400'">
                   {{ buttonText }}
                 </span>
               </div>
@@ -1792,7 +1792,7 @@ const submitWithdraw = async () => {
         <!-- 金币奖励弹窗 -->
         <transition name="reward-popup">
           <div v-if="showRewardPopup" class="fixed inset-0 flex items-center justify-center z-9999 pointer-events-none">
-            <div v-if="rewardAmount > 0" class="bg-gradient-to-r from-amber-400 to-orange-500 text-white px-6 py-4 rounded-xl font-bold shadow-lg flex flex-col items-center justify-center border border-white/30 animate-bounce pointer-events-auto">
+            <div v-if="rewardAmount > 0" class="bg-gradient-to-r from-blue-400 to-blue-600 text-white px-6 py-4 rounded-xl font-bold shadow-lg flex flex-col items-center justify-center border border-white/30 animate-bounce pointer-events-auto">
               <span class="text-lg">奖励</span>
               <span class="text-xl">+{{ Math.floor(rewardAmount) }} 金币</span>
             </div>
