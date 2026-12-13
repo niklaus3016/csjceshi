@@ -962,19 +962,19 @@ const averageGoldPerAd = computed(() => {
 
 // 计算设备评级
 const deviceRating = computed(() => {
-  if (todayRecordCount.value === 0) return '-';
+  if (todayRecordCount.value === 0) return '无数据';
   const avg = averageGoldPerAd.value;
   if (typeof avg === 'number') {
-    if (avg > 100) return '优秀';
-    if (avg >= 50) return '正常';
+    if (avg > 80) return '优秀';
+    if (avg >= 40) return '正常';
     return '较低';
   }
-  return '-';
+  return '无数据';
 });
 
 // 获取设备评级对应的颜色
 const deviceRatingColor = computed(() => {
-  if (deviceRating.value === '-') return 'text-zinc-400';
+  if (deviceRating.value === '无数据') return 'text-zinc-400';
   switch (deviceRating.value) {
     case '优秀':
       return 'text-emerald-400';
@@ -992,8 +992,8 @@ const averageGoldColor = computed(() => {
   const avg = averageGoldPerAd.value;
   if (avg === '-') return 'text-zinc-400';
   if (typeof avg === 'number') {
-    if (avg > 100) return 'text-emerald-400';
-    if (avg >= 50) return 'text-amber-400';
+    if (avg > 80) return 'text-emerald-400';
+    if (avg >= 40) return 'text-amber-400';
     return 'text-red-400';
   }
   return 'text-zinc-400';
