@@ -2119,8 +2119,8 @@ const submitWithdraw = async () => {
                       </div>
                     </div>
                     <div class="flex flex-col items-end">
-                      <span class="text-[9px] text-amber-500 uppercase font-black tracking-widest">单日收益</span>
-                      <span class="text-2xl font-black text-amber-400 tabular-nums drop-shadow-[0_0_15px_rgba(245,158,11,0.5)]">¥ {{ (monthlyTopUser.totalCoins / 1000).toFixed(2) }}</span>
+                      <span class="text-[9px] text-emerald-500 uppercase font-black tracking-widest">单日收益</span>
+                      <span class="text-2xl font-black text-emerald-400 tabular-nums drop-shadow-[0_0_15px_rgba(52,211,153,0.5)]">¥ {{ (monthlyTopUser.totalCoins / 1000).toFixed(2) }}</span>
                     </div>
                   </div>
                   <div class="grid grid-cols-2 border-t border-white/5 bg-white/[0.02]">
