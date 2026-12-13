@@ -1727,12 +1727,7 @@ const submitWithdraw = async () => {
       </div> -->
         
         <div class="relative flex items-center justify-center">
-          <!-- 左侧福字 -->
-          <span class="absolute -left-16 text-5xl font-black text-amber-400/80 select-none" style="text-shadow: 0 0 20px rgba(251, 191, 36, 0.5);">福</span>
-          
-          <!-- 右侧利字 -->
-          <span class="absolute -right-16 text-5xl font-black text-amber-400/80 select-none" style="text-shadow: 0 0 20px rgba(251, 191, 36, 0.5);">利</span>
-          
+
           <div class="relative">
             <!-- 按钮背景光晕 -->
             <div 
