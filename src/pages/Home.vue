@@ -2130,7 +2130,14 @@ const submitWithdraw = async () => {
                     </div>
                     <div class="px-6 py-3 flex items-center justify-between">
                       <span class="text-xs text-white uppercase font-bold">平均金币</span>
-                      <span class="text-xs font-bold text-emerald-400">{{ Number(monthlyTopUser.avgCoins).toFixed(2) }}</span>
+                      <span 
+                        class="text-xs font-bold" 
+                        :class="[
+                          Number(monthlyTopUser.avgCoins) > 80 ? 'text-emerald-400' :
+                          Number(monthlyTopUser.avgCoins) >= 40 ? 'text-amber-400' :
+                          'text-red-400'
+                        ]"
+                      >{{ Number(monthlyTopUser.avgCoins).toFixed(2) }}</span>
                     </div>
                   </div>
                 </div>
@@ -2194,8 +2201,8 @@ const submitWithdraw = async () => {
                               <span 
                                 class="text-[10px] font-bold tabular-nums" 
                                 :class="[
-                                  Number(user.avgCoins) > 100 ? 'text-emerald-400/80' :
-                                  Number(user.avgCoins) >= 50 ? 'text-amber-400/80' :
+                                  Number(user.avgCoins) > 80 ? 'text-emerald-400/80' :
+                                  Number(user.avgCoins) >= 40 ? 'text-amber-400/80' :
                                   'text-red-400/80'
                                 ]"
                               >{{ Number(user.avgCoins).toFixed(2) }}</span>
