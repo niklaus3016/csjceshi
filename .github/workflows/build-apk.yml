@@ -32,20 +32,25 @@ jobs:
       with:
         distribution: 'temurin'
         java-version: '21'
-        cache: 'gradle'
+        # cache disabled - stale transforms from failed runs cause issues
         
     - name: Setup Android SDK
       uses: android-actions/setup-android@v4
 
-    - name: Install compileSdk 36 explicitly
+    - name: Install compileSdk 36 + clear stale gradle caches
       run: |
-        echo "ANDROID_HOME=$ANDROID_HOME"
-        echo "Current platforms:"
-        ls $ANDROID_HOME/platforms/ 2>/dev/null || echo "(none)"
-        echo "Installing platforms;android-36..."
-        yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;34.0.0" 2>&1 | tail -10
-        echo "After install:"
+        echo "=== ANDROID_HOME=$ANDROID_HOME ==="
+        ls $ANDROID_HOME/platforms/ 2>/dev/null || echo "(no platforms)"
+        ls $ANDROID_HOME/build-tools/ 2>/dev/null || echo "(no build-tools)"
+        echo "--- Installing required SDKs ---"
+        yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install \
+          "platforms;android-34" "platforms;android-36" \
+          "build-tools;34.0.0" "build-tools;35.0.0" 2>&1 | tail -15
+        echo "=== After install ==="
         ls $ANDROID_HOME/platforms/
+        echo "--- Clearing stale gradle caches ---"
+        rm -rf ~/.gradle/caches ~/.gradle/daemon ~/.gradle/native ~/.gradle/transforms ~/.gradle/jars-* 2>/dev/null
+        echo "Gradle cache cleared"
       
     - name: Grant execute permission for gradlew
       run: chmod +x android/gradlew
@@ -143,17 +148,23 @@ jobs:
       with:
         distribution: 'temurin'
         java-version: '21'
-        cache: 'gradle'
         
     - name: Setup Android SDK
       uses: android-actions/setup-android@v4
 
-    - name: Install compileSdk 36 explicitly
+    - name: Install compileSdk 36 + clear stale gradle caches
       run: |
-        echo "ANDROID_HOME=$ANDROID_HOME"
-        ls $ANDROID_HOME/platforms/ 2>/dev/null || echo "(none)"
-        yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;34.0.0" 2>&1 | tail -10
+        echo "=== ANDROID_HOME=$ANDROID_HOME ==="
+        ls $ANDROID_HOME/platforms/ 2>/dev/null || echo "(no platforms)"
+        echo "--- Installing required SDKs ---"
+        yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install \
+          "platforms;android-34" "platforms;android-36" \
+          "build-tools;34.0.0" "build-tools;35.0.0" 2>&1 | tail -10
+        echo "After install:"
         ls $ANDROID_HOME/platforms/
+        echo "--- Clearing stale gradle caches ---"
+        rm -rf ~/.gradle/caches ~/.gradle/daemon ~/.gradle/native ~/.gradle/transforms ~/.gradle/jars-* 2>/dev/null
+        echo "Gradle cache cleared"
       
     - name: Grant execute permission for gradlew
       run: chmod +x android/gradlew
