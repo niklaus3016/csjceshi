@@ -7,3 +7,14 @@ android/app/build/
 android/build/
 *.apk
 *.aab
+
+# SDK release bundles (external, never commit)
+Android_sdk_*
+穿山甲*
+demo/
+csjdemo/
+qitaapp/
+
+# IDE
+.idea/
+*.iml
