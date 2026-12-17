@@ -1,4 +1,4 @@
-package com.wenyuetaluo.app;
+package com.ljsb.app;
 
 import android.os.Bundle;
 import com.getcapacitor.BridgeActivity;

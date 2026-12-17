@@ -1,4 +1,4 @@
-package com.wenyuetaluo.app;
+package com.ljsb.app;
 
 import android.app.Activity;
 import android.os.Bundle;
