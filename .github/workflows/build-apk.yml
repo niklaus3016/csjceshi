@@ -82,8 +82,15 @@ jobs:
         KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
       run: |
+        echo "=== ENV ==="
+        echo "ANDROID_HOME=$ANDROID_HOME"
+        echo "JAVA_HOME=$JAVA_HOME"
+        echo "=== SDK Contents ==="
+        ls $ANDROID_HOME/platforms/
+        ls $ANDROID_HOME/build-tools/
+        echo "=== gradle assembleDebug --stacktrace ==="
         cd android
-        ./gradlew assembleDebug -PKEYSTORE_PASSWORD="$KEYSTORE_PASSWORD" -PKEY_ALIAS="$KEY_ALIAS"
+        ./gradlew assembleDebug --stacktrace -PKEYSTORE_PASSWORD="$KEYSTORE_PASSWORD" -PKEY_ALIAS="$KEY_ALIAS"
         
     - name: Calculate Debug APK SHA1
       run: |
