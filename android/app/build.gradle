@@ -100,6 +100,8 @@ dependencies {
     
     // 穿山甲 SDK
     implementation(name:'open_ad_sdk',ext:'aar')
+    implementation(name:'tools-release',ext:'aar')
+    implementation(name:'LayoutManagerGroup',ext:'aar')
     
     // 优量汇 SDK 和 Adapter
     implementation(name: "GDTSDK.unionNormal.4.701.1571", ext: 'aar')
