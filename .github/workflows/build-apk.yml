@@ -36,6 +36,16 @@ jobs:
         
     - name: Setup Android SDK
       uses: android-actions/setup-android@v4
+
+    - name: Install compileSdk 36 explicitly
+      run: |
+        echo "ANDROID_HOME=$ANDROID_HOME"
+        echo "Current platforms:"
+        ls $ANDROID_HOME/platforms/ 2>/dev/null || echo "(none)"
+        echo "Installing platforms;android-36..."
+        yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;34.0.0" 2>&1 | tail -10
+        echo "After install:"
+        ls $ANDROID_HOME/platforms/
       
     - name: Grant execute permission for gradlew
       run: chmod +x android/gradlew
@@ -137,6 +147,13 @@ jobs:
         
     - name: Setup Android SDK
       uses: android-actions/setup-android@v4
+
+    - name: Install compileSdk 36 explicitly
+      run: |
+        echo "ANDROID_HOME=$ANDROID_HOME"
+        ls $ANDROID_HOME/platforms/ 2>/dev/null || echo "(none)"
+        yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;34.0.0" 2>&1 | tail -10
+        ls $ANDROID_HOME/platforms/
       
     - name: Grant execute permission for gradlew
       run: chmod +x android/gradlew
