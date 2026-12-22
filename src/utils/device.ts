@@ -8,5 +8,5 @@ export const getDeviceId = (): string => {
 };
 
 export const getPackageName = (): string => {
-  return 'com.ljsb.app';
+  return 'com.hxmj.app';
 };

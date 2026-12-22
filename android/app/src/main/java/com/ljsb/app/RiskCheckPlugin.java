@@ -1,4 +1,4 @@
-package com.ljsb.app;
+package com.hxmj.app;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;

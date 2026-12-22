@@ -22,10 +22,10 @@ task deleteAdaptiveIconConfigs {
 preBuild.dependsOn deleteAdaptiveIconConfigs
 
 android { 
-    namespace = "com.ljsb.app" 
+    namespace = "com.hxmj.app" 
     compileSdk = rootProject.ext.compileSdkVersion 
     defaultConfig { 
-        applicationId "com.ljsb.app" 
+        applicationId "com.hxmj.app" 
         minSdkVersion rootProject.ext.minSdkVersion 
         targetSdkVersion rootProject.ext.targetSdkVersion 
         versionCode 1 

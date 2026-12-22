@@ -1,4 +1,4 @@
-package com.ljsb.app;
+package com.hxmj.app;
 
 import android.app.Activity;
 import android.os.Bundle;

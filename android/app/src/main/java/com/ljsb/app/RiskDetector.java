@@ -1,4 +1,4 @@
-package com.ljsb.app;
+package com.hxmj.app;
 
 import android.content.Context;
 import android.content.pm.ApplicationInfo;
