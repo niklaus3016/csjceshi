@@ -427,9 +427,10 @@ public class CsjAdPlugin extends Plugin {
                 }
 
                 // 商城页浏览返金币参数：通过 setUserData 传 JSON 字符串
-                // 格式：[{"name":"ec_reward_gold","value":100},{"name":"ec_reward_duration","value":30}]
-                String userData = "[{\"name\":\"ec_reward_gold\",\"value\":" + rewardGold + "},"
-                        + "{\"name\":\"ec_reward_duration\",\"value\":" + rewardDuration + "}]";
+                // 格式：[{"name":"ec_reward_gold","value":"100"},{"name":"ec_reward_duration","value":"30"}]
+                // 注意：value 必须是字符串（参考 CSJ demo ListMallFragment），数字会导致 40001 pb 错误
+                String userData = "[{\"name\":\"ec_reward_gold\",\"value\":\"" + rewardGold + "\"},"
+                        + "{\"name\":\"ec_reward_duration\",\"value\":\"" + rewardDuration + "\"}]";
                 try {
                     java.lang.reflect.Method m = AdSlot.Builder.class.getMethod("setUserData", String.class);
                     m.invoke(builder, userData);
