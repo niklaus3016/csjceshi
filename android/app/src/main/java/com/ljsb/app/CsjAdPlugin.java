@@ -378,11 +378,11 @@ public class CsjAdPlugin extends Plugin {
 
     // ==================== 商城页（SaaS 闭环电商）====================
     // 文档: https://www.csjplatform.com/supportcenter/28746
-    // 激励视频商城 slot=997852694（浏览返金币）
+    // 激励视频商城 slot=105078489（浏览返金币）
     // 新插屏商城   slot=997851588（不发奖励）
     // SaaS 闭环安卓端 SDK 默认接入，无需额外配置
 
-    private static final String MALL_REWARD_SLOT_ID = "997852694";
+    private static final String MALL_REWARD_SLOT_ID = "105078489";
     private static final String MALL_FULLSCREEN_SLOT_ID = "997851588";
 
     private TTRewardVideoAd mMallRewardAd;

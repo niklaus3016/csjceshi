@@ -1504,7 +1504,7 @@ const submitWithdraw = async () => {
 
 // ==================== 抖音商城（SaaS 闭环电商）测试入口 ====================
 // 文档: https://www.csjplatform.com/supportcenter/28746
-// 激励视频商城 slot=997852694（看广告 + 浏览返金币）
+// 激励视频商城 slot=105078489（看广告 + 浏览返金币）
 // 新插屏商城   slot=997851588（直接进商城，不发奖励）
 const isMallLoading = ref(false);
 const mallLoadingText = ref('');
