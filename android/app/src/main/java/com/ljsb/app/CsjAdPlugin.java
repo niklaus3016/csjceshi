@@ -389,6 +389,117 @@ public class CsjAdPlugin extends Plugin {
     private TTFullScreenVideoAd mMallFullscreenAd;
 
     /**
+     * SaaS 闭环诊断 — 输出 Zeus 插件框架状态
+     * 判断 SaaS 模块是否下载/加载成功
+     */
+    @PluginMethod
+    public void diagnoseSaas(PluginCall call) {
+        JSObject r = doDiagnoseSaas();
+        call.resolve(r);
+    }
+
+    private JSObject doDiagnoseSaas() {
+        JSObject result = new JSObject();
+        try {
+            // 1. SDK 状态
+            result.put("sdk_init_success", TTAdSdk.isInitSuccess());
+            result.put("sdk_ready", TTAdSdk.isSdkReady());
+
+            // 2. 拿 TTAdSdk 常量
+            String livePlugin = reflectStaticField("com.bytedance.sdk.openadsdk.TTAdSdk", "LIVE_PLUGIN_PACKAGE_NAME");
+            String builtInPlugin = reflectStaticField("com.bytedance.sdk.openadsdk.TTAdSdk", "BUILT_IN_PLUGIN_NAME");
+            String adapterPlugin = reflectStaticField("com.bytedance.sdk.openadsdk.TTAdSdk", "PLUGIN_ADAPTER_PACKAGE_NAME");
+            result.put("live_plugin_name", livePlugin);
+            result.put("builtin_plugin_name", builtInPlugin);
+            result.put("adapter_plugin_name", adapterPlugin);
+
+            // 3. Zeus 状态
+            Object hasInit = reflectStaticMethod("com.bytedance.pangle.Zeus", "hasInit");
+            result.put("zeus_has_init", hasInit);
+
+            // 4. 插件安装/加载状态
+            if (livePlugin != null && !livePlugin.isEmpty()) {
+                result.put("live_installed", reflectStaticMethodWithArg(
+                    "com.bytedance.pangle.Zeus", "isPluginInstalled",
+                    new Class[]{String.class}, new Object[]{livePlugin}));
+                result.put("live_loaded", reflectStaticMethodWithArg(
+                    "com.bytedance.pangle.Zeus", "isPluginLoaded",
+                    new Class[]{String.class}, new Object[]{livePlugin}));
+                result.put("live_version", reflectStaticMethodWithArg(
+                    "com.bytedance.pangle.Zeus", "getInstalledPluginVersion",
+                    new Class[]{String.class}, new Object[]{livePlugin}));
+            }
+            if (builtInPlugin != null && !builtInPlugin.isEmpty()) {
+                result.put("builtin_installed", reflectStaticMethodWithArg(
+                    "com.bytedance.pangle.Zeus", "isPluginInstalled",
+                    new Class[]{String.class}, new Object[]{builtInPlugin}));
+                result.put("builtin_loaded", reflectStaticMethodWithArg(
+                    "com.bytedance.pangle.Zeus", "isPluginLoaded",
+                    new Class[]{String.class}, new Object[]{builtInPlugin}));
+                result.put("builtin_version", reflectStaticMethodWithArg(
+                    "com.bytedance.pangle.Zeus", "getInstalledPluginVersion",
+                    new Class[]{String.class}, new Object[]{builtInPlugin}));
+            }
+
+            // 5. 网络状态（SaaS 默认仅 Wi-Fi 下载）
+            android.net.ConnectivityManager cm = (android.net.ConnectivityManager)
+                getContext().getSystemService(android.content.Context.CONNECTIVITY_SERVICE);
+            if (cm != null) {
+                android.net.NetworkInfo wifi = cm.getNetworkInfo(android.net.ConnectivityManager.TYPE_WIFI);
+                android.net.NetworkInfo mobile = cm.getNetworkInfo(android.net.ConnectivityManager.TYPE_MOBILE);
+                result.put("wifi_connected", wifi != null && wifi.isConnected());
+                result.put("mobile_connected", mobile != null && mobile.isConnected());
+            }
+
+            // 6. TTAdManager plugin version
+            try {
+                result.put("ad_plugin_version", TTAdSdk.getAdManager().getPluginVersion());
+            } catch (Exception ignored) {}
+
+            Log.i(TAG, "[SAAS_DIAG] " + result.toString());
+        } catch (Exception e) {
+            result.put("error", e.getMessage());
+            Log.e(TAG, "[SAAS_DIAG] 诊断失败", e);
+        }
+        return result;
+    }
+
+    private String reflectStaticField(String cls, String field) {
+        try {
+            Class<?> c = Class.forName(cls);
+            java.lang.reflect.Field f = c.getDeclaredField(field);
+            f.setAccessible(true);
+            Object v = f.get(null);
+            return v == null ? null : v.toString();
+        } catch (Exception e) {
+            return "ERR:" + e.getMessage();
+        }
+    }
+
+    private Object reflectStaticMethod(String cls, String method) {
+        try {
+            Class<?> c = Class.forName(cls);
+            java.lang.reflect.Method m = c.getDeclaredMethod(method);
+            m.setAccessible(true);
+            return m.invoke(null);
+        } catch (Exception e) {
+            return "ERR:" + e.getMessage();
+        }
+    }
+
+    private Object reflectStaticMethodWithArg(String cls, String method, Class<?>[] types, Object[] args) {
+        try {
+            Class<?> c = Class.forName(cls);
+            java.lang.reflect.Method m = c.getDeclaredMethod(method, types);
+            m.setAccessible(true);
+            return m.invoke(null, args);
+        } catch (Exception e) {
+            return "ERR:" + e.getMessage();
+        }
+    }
+
+
+    /**
      * 激励视频商城：用户先看一段激励视频，看完后进入商城落地页（SaaS 闭环），
      * 浏览商城时长达到 rewardDuration 秒后再发 rewardGold 金币。
      * 参数：userId(可选)、rewardGold(默认100)、rewardDuration(默认30秒)
@@ -413,6 +524,7 @@ public class CsjAdPlugin extends Plugin {
 
         activity.runOnUiThread(() -> {
             try {
+                doDiagnoseSaas();  // 加载前输出 SaaS 诊断
                 TTAdNative adNative = TTAdSdk.getAdManager().createAdNative(activity.getApplicationContext());
 
                 AdSlot.Builder builder = new AdSlot.Builder()
@@ -535,6 +647,7 @@ public class CsjAdPlugin extends Plugin {
 
         activity.runOnUiThread(() -> {
             try {
+                doDiagnoseSaas();  // 加载前输出 SaaS 诊断
                 TTAdNative adNative = TTAdSdk.getAdManager().createAdNative(activity.getApplicationContext());
 
                 AdSlot adSlot = new AdSlot.Builder()
