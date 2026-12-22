@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
-import { Coins, History, PlayCircle, LogOut, TrendingUp, Wallet, CreditCard, Trophy, Gift, Ticket, Smartphone, Crown, Medal, Sparkles } from 'lucide-vue-next';
+import { Coins, History, PlayCircle, LogOut, TrendingUp, Wallet, CreditCard, Trophy, Gift, Ticket, Smartphone, Crown, Medal, Sparkles, ShoppingBag } from 'lucide-vue-next';
 import { getUserInfo, rewardGold, getGoldLogs, getTodayGoldStats, recordLogin, getLoginStats, submitWithdrawRequest, getWithdrawStatus, getWithdrawRecords, getWeeklyBonusProgress, claimWeeklyBonus, recordActivity, getPoolStatus, recordAdView, getUserTickets, getUserRedPacketRecords, claimRedPacket, getDeviceStatus, updateDeviceRecord, getDeviceConfig, getCurrentLotteryTickets, getTodayRanking, getYesterdayRanking, getMonthTopDaily, getWelfareLotteryInfo, type WithdrawRecord } from '../api/apiService';
 import { useAdManager } from '../composables/useAdManager';
+import CsjAd from '../plugins/CsjAdPlugin';
 import { TTSPlugin } from '../plugins/TTSPlugin';
 import { RiskCheckPlugin } from '../plugins/RiskCheckPlugin';
 import { Capacitor } from '@capacitor/core';
@@ -1500,6 +1501,57 @@ const submitWithdraw = async () => {
     isSubmittingWithdraw.value = false;
   }
 };
+
+// ==================== 抖音商城（SaaS 闭环电商）测试入口 ====================
+// 文档: https://www.csjplatform.com/supportcenter/28746
+// 激励视频商城 slot=997851014（看广告 + 浏览返金币）
+// 新插屏商城   slot=997851588（直接进商城，不发奖励）
+const isMallLoading = ref(false);
+const mallLoadingText = ref('');
+const mallError = ref('');
+
+const openMallWithReward = async () => {
+  if (isMallLoading.value) return;
+  isMallLoading.value = true;
+  mallLoadingText.value = '加载激励视频商城...';
+  mallError.value = '';
+  try {
+    const result = await CsjAd.openMallWithReward({
+      userId: userId.value || empId.value,
+      rewardGold: 100,
+      rewardDuration: 30,
+    });
+    console.log('[MALL] 激励视频商城关闭:', result);
+    if (result?.rewardVerify) {
+      alert(`🎉 商城奖励到账！+${result.rewardAmount || 100} 金币`);
+    }
+  } catch (e: any) {
+    console.error('[MALL] 激励视频商城失败:', e);
+    mallError.value = e?.message || '商城加载失败';
+    alert('激励视频商城: ' + mallError.value);
+  } finally {
+    isMallLoading.value = false;
+    mallLoadingText.value = '';
+  }
+};
+
+const openMallNoReward = async () => {
+  if (isMallLoading.value) return;
+  isMallLoading.value = true;
+  mallLoadingText.value = '加载抖音商城...';
+  mallError.value = '';
+  try {
+    const result = await CsjAd.openMallNoReward();
+    console.log('[MALL] 插屏商城关闭:', result);
+  } catch (e: any) {
+    console.error('[MALL] 插屏商城失败:', e);
+    mallError.value = e?.message || '商城加载失败';
+    alert('插屏商城: ' + mallError.value);
+  } finally {
+    isMallLoading.value = false;
+    mallLoadingText.value = '';
+  }
+};
 </script>
 
 <template>
@@ -1527,6 +1579,37 @@ const submitWithdraw = async () => {
     </header>
 
     <main class="max-w-md mx-auto px-6 mt-6 space-y-6 relative z-10 pb-24">
+      <!-- 🛒 抖音商城测试入口（SaaS 闭环电商） -->
+      <div class="bg-gradient-to-br from-pink-500/20 via-purple-500/20 to-blue-500/20 border border-pink-500/30 rounded-2xl p-4 backdrop-blur-md">
+        <div class="flex items-center gap-2 mb-3">
+          <ShoppingBag class="w-4 h-4 text-pink-400" />
+          <h3 class="text-sm font-bold text-pink-300">🛒 抖音商城（测试）</h3>
+          <span class="ml-auto text-[9px] text-zinc-400 bg-white/5 px-2 py-0.5 rounded">SaaS 闭环</span>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <button
+            @click="openMallWithReward"
+            :disabled="isMallLoading"
+            class="flex flex-col items-center justify-center py-3 px-2 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg shadow-amber-500/20"
+          >
+            <Gift class="w-5 h-5 text-white mb-1" />
+            <span class="text-xs font-bold text-white">逛商城赢金币</span>
+            <span class="text-[9px] text-amber-100 mt-0.5">激励视频版</span>
+          </button>
+          <button
+            @click="openMallNoReward"
+            :disabled="isMallLoading"
+            class="flex flex-col items-center justify-center py-3 px-2 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 hover:from-blue-400 hover:to-purple-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg shadow-blue-500/20"
+          >
+            <ShoppingBag class="w-5 h-5 text-white mb-1" />
+            <span class="text-xs font-bold text-white">抖音商城</span>
+            <span class="text-[9px] text-blue-100 mt-0.5">插屏版</span>
+          </button>
+        </div>
+        <p v-if="mallLoadingText" class="mt-2 text-center text-[10px] text-pink-300 animate-pulse">{{ mallLoadingText }}</p>
+        <p class="mt-2 text-[9px] text-zinc-500 text-center">浏览/下单全在 APP 内完成，不跳抖音</p>
+      </div>
+
       <!-- Stats Section -->
       <div class="space-y-3">
         <div class="flex justify-between items-end px-2">

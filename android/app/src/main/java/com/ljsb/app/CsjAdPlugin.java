@@ -17,6 +17,7 @@ import com.bytedance.sdk.openadsdk.TTAdManager;
 import com.bytedance.sdk.openadsdk.TTAdNative;
 import com.bytedance.sdk.openadsdk.TTAdSdk;
 import com.bytedance.sdk.openadsdk.TTAppDownloadListener;
+import com.bytedance.sdk.openadsdk.TTFullScreenVideoAd;
 import com.bytedance.sdk.openadsdk.TTRewardVideoAd;
 
 @CapacitorPlugin(name = "CsjAd")
@@ -373,5 +374,224 @@ public class CsjAdPlugin extends Plugin {
         JSObject result = new JSObject();
         result.put("ready", ready);
         call.resolve(result);
+    }
+
+    // ==================== 商城页（SaaS 闭环电商）====================
+    // 文档: https://www.csjplatform.com/supportcenter/28746
+    // 激励视频商城 slot=997851014（浏览返金币）
+    // 新插屏商城   slot=997851588（不发奖励）
+    // SaaS 闭环安卓端 SDK 默认接入，无需额外配置
+
+    private static final String MALL_REWARD_SLOT_ID = "997851014";
+    private static final String MALL_FULLSCREEN_SLOT_ID = "997851588";
+
+    private TTRewardVideoAd mMallRewardAd;
+    private TTFullScreenVideoAd mMallFullscreenAd;
+
+    /**
+     * 激励视频商城：用户先看一段激励视频，看完后进入商城落地页（SaaS 闭环），
+     * 浏览商城时长达到 rewardDuration 秒后再发 rewardGold 金币。
+     * 参数：userId(可选)、rewardGold(默认100)、rewardDuration(默认30秒)
+     */
+    @PluginMethod
+    public void openMallWithReward(PluginCall call) {
+        String userId = call.getString("userId");
+        int rewardGold = call.getInt("rewardGold", 100);
+        int rewardDuration = call.getInt("rewardDuration", 30);
+
+        if (!TTAdSdk.isSdkReady()) {
+            call.reject("穿山甲SDK未就绪");
+            return;
+        }
+        Activity activity = getActivity();
+        if (activity == null) {
+            call.reject("Activity 为空");
+            return;
+        }
+
+        sendDebugLog("MALL_REWARD", "加载激励视频商城 slot=" + MALL_REWARD_SLOT_ID + ", gold=" + rewardGold + ", duration=" + rewardDuration);
+
+        activity.runOnUiThread(() -> {
+            try {
+                TTAdNative adNative = TTAdSdk.getAdManager().createAdNative(activity.getApplicationContext());
+
+                AdSlot.Builder builder = new AdSlot.Builder()
+                        .setCodeId(MALL_REWARD_SLOT_ID)
+                        .setAdLoadType(TTAdLoadType.LOAD)
+                        .setRewardAmount(rewardGold)
+                        .setRewardName("金币")
+                        .setOrientation(TTAdConstant.VERTICAL);
+
+                if (userId != null && !userId.isEmpty()) {
+                    builder.setUserID(userId);
+                }
+
+                // 商城页浏览返金币参数：通过 setUserData 传 JSON 字符串
+                // 格式：[{"name":"ec_reward_gold","value":100},{"name":"ec_reward_duration","value":30}]
+                String userData = "[{\"name\":\"ec_reward_gold\",\"value\":" + rewardGold + "},"
+                        + "{\"name\":\"ec_reward_duration\",\"value\":" + rewardDuration + "}]";
+                try {
+                    java.lang.reflect.Method m = AdSlot.Builder.class.getMethod("setUserData", String.class);
+                    m.invoke(builder, userData);
+                    sendDebugLog("MALL_REWARD", "已设置 ec_reward 参数: " + userData);
+                } catch (Exception e) {
+                    sendDebugLog("MALL_REWARD", "setUserData 反射失败: " + e.getMessage());
+                }
+
+                AdSlot adSlot = builder.build();
+
+                adNative.loadRewardVideoAd(adSlot, new TTAdNative.RewardVideoAdListener() {
+                    @Override
+                    public void onError(int code, String message) {
+                        sendDebugLog("MALL_REWARD", "加载失败 code=" + code + " msg=" + message);
+                        call.reject("商城加载失败: " + message + " (code=" + code + ")");
+                    }
+
+                    @Override
+                    public void onRewardVideoAdLoad(TTRewardVideoAd ad) {
+                        mMallRewardAd = ad;
+                    }
+
+                    @Override
+                    public void onRewardVideoCached() {}
+
+                    @Override
+                    public void onRewardVideoCached(TTRewardVideoAd ad) {
+                        mMallRewardAd = ad;
+                        sendDebugLog("MALL_REWARD", "缓存成功，准备展示");
+                        setupMallRewardListener(ad, call);
+                        ad.showRewardVideoAd(activity);
+                        // 注意：不在这里 resolve，等 onAdClose 才 resolve，把奖励结果带回去
+                    }
+                });
+            } catch (Exception e) {
+                call.reject("加载异常: " + e.getMessage());
+            }
+        });
+    }
+
+    private void setupMallRewardListener(TTRewardVideoAd ad, PluginCall call) {
+        final boolean[] resolved = {false};
+        ad.setRewardAdInteractionListener(new TTRewardVideoAd.RewardAdInteractionListener() {
+            @Override public void onAdShow() {
+                sendDebugLog("MALL_REWARD", "广告展示");
+                notifyListeners("onMallShow", new JSObject());
+            }
+            @Override public void onAdVideoBarClick() {
+                notifyListeners("onMallClick", new JSObject());
+            }
+            @Override public void onAdClose() {
+                sendDebugLog("MALL_REWARD", "广告关闭");
+                notifyListeners("onMallClose", new JSObject());
+                if (!resolved[0]) {
+                    JSObject r = new JSObject();
+                    r.put("closed", true);
+                    call.resolve(r);
+                    resolved[0] = true;
+                }
+                mMallRewardAd = null;
+            }
+            @Override public void onVideoComplete() {}
+            @Override public void onVideoError() {
+                notifyListeners("onVideoDownloadFailed", new JSObject());
+            }
+            @Override public void onRewardVerify(boolean rewardVerify, int rewardAmount, String rewardName, int errorCode, String errorMsg) {}
+            @Override public void onRewardArrived(boolean isRewardValid, int rewardType, Bundle extraInfo) {
+                sendDebugLog("MALL_REWARD", "奖励到达 valid=" + isRewardValid);
+                JSObject r = new JSObject();
+                r.put("rewardVerify", isRewardValid);
+                r.put("rewardType", rewardType);
+                if (extraInfo != null) {
+                    r.put("rewardAmount", extraInfo.getInt("reward_amount", 0));
+                    r.put("rewardName", extraInfo.getString("reward_name", "金币"));
+                }
+                notifyListeners("onMallReward", r);
+                if (!resolved[0]) {
+                    call.resolve(r);
+                    resolved[0] = true;
+                }
+            }
+            @Override public void onSkippedVideo() {}
+        });
+    }
+
+    /**
+     * 新插屏商城：直接全屏打开商城落地页（SaaS 闭环），不发奖励。
+     */
+    @PluginMethod
+    public void openMallNoReward(PluginCall call) {
+        if (!TTAdSdk.isSdkReady()) {
+            call.reject("穿山甲SDK未就绪");
+            return;
+        }
+        Activity activity = getActivity();
+        if (activity == null) {
+            call.reject("Activity 为空");
+            return;
+        }
+
+        sendDebugLog("MALL_FULL", "加载插屏商城 slot=" + MALL_FULLSCREEN_SLOT_ID);
+
+        activity.runOnUiThread(() -> {
+            try {
+                TTAdNative adNative = TTAdSdk.getAdManager().createAdNative(activity.getApplicationContext());
+
+                AdSlot adSlot = new AdSlot.Builder()
+                        .setCodeId(MALL_FULLSCREEN_SLOT_ID)
+                        .setAdLoadType(TTAdLoadType.LOAD)
+                        .setOrientation(TTAdConstant.VERTICAL)
+                        .build();
+
+                adNative.loadFullScreenVideoAd(adSlot, new TTAdNative.FullScreenVideoAdListener() {
+                    @Override
+                    public void onError(int code, String message) {
+                        sendDebugLog("MALL_FULL", "加载失败 code=" + code + " msg=" + message);
+                        call.reject("商城加载失败: " + message + " (code=" + code + ")");
+                    }
+
+                    @Override
+                    public void onFullScreenVideoAdLoad(TTFullScreenVideoAd ad) {
+                        mMallFullscreenAd = ad;
+                    }
+
+                    @Override
+                    public void onFullScreenVideoCached() {}
+
+                    @Override
+                    public void onFullScreenVideoCached(TTFullScreenVideoAd ad) {
+                        mMallFullscreenAd = ad;
+                        sendDebugLog("MALL_FULL", "缓存成功，准备展示");
+
+                        final boolean[] resolved = {false};
+                        ad.setFullScreenVideoAdInteractionListener(new TTFullScreenVideoAd.FullScreenVideoAdInteractionListener() {
+                            @Override public void onAdShow() {
+                                sendDebugLog("MALL_FULL", "商城页展示");
+                                notifyListeners("onMallShow", new JSObject());
+                            }
+                            @Override public void onAdVideoBarClick() {
+                                notifyListeners("onMallClick", new JSObject());
+                            }
+                            @Override public void onAdClose() {
+                                sendDebugLog("MALL_FULL", "商城页关闭");
+                                notifyListeners("onMallClose", new JSObject());
+                                if (!resolved[0]) {
+                                    JSObject r = new JSObject();
+                                    r.put("closed", true);
+                                    call.resolve(r);
+                                    resolved[0] = true;
+                                }
+                                mMallFullscreenAd = null;
+                            }
+                            @Override public void onVideoComplete() {}
+                            @Override public void onSkippedVideo() {}
+                        });
+
+                        ad.showFullScreenVideoAd(activity);
+                    }
+                });
+            } catch (Exception e) {
+                call.reject("加载异常: " + e.getMessage());
+            }
+        });
     }
 }

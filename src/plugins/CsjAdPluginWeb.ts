@@ -28,4 +28,12 @@ export class CsjAdPluginWeb extends WebPlugin {
     console.log('Web 环境不支持穿山甲原生广告，请使用 H5 SDK');
     return Promise.resolve();
   }
+
+  async openMallWithReward(_options?: { userId?: string; rewardGold?: number; rewardDuration?: number }): Promise<any> {
+    return Promise.reject(new Error('商城页仅支持 Android 原生端'));
+  }
+
+  async openMallNoReward(): Promise<any> {
+    return Promise.reject(new Error('商城页仅支持 Android 原生端'));
+  }
 }
