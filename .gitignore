@@ -18,3 +18,10 @@ qitaapp/
 # IDE
 .idea/
 *.iml
+
+# GDT reference SDK bundle (reference only, not committed)
+GDT_unionNormal_Android_SDK_*/
+.vscode/
+
+# site_config reference files in root (copy to assets/ before build)
+/site_config_*
