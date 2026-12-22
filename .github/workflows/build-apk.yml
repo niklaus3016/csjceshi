@@ -32,32 +32,27 @@ jobs:
       with:
         distribution: 'temurin'
         java-version: '21'
-        # cache disabled - stale transforms from failed runs cause issues
-        
+        cache: 'gradle'
+
     - name: Setup Android SDK
       uses: android-actions/setup-android@v4
 
-    - name: Install compileSdk 36 + clear stale gradle caches
+    - name: Install compileSdk 36
       run: |
         echo "=== ANDROID_HOME=$ANDROID_HOME ==="
         ls $ANDROID_HOME/platforms/ 2>/dev/null || echo "(no platforms)"
-        ls $ANDROID_HOME/build-tools/ 2>/dev/null || echo "(no build-tools)"
         echo "--- Installing required SDKs ---"
         yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install \
           "platforms;android-34" "platforms;android-36" \
-          "build-tools;34.0.0" "build-tools;35.0.0" 2>&1 | tail -15
-        echo "=== After install ==="
+          "build-tools;34.0.0" "build-tools;35.0.0" 2>&1 | tail -10
         ls $ANDROID_HOME/platforms/
-        echo "--- Clearing stale gradle caches ---"
-        rm -rf ~/.gradle/caches ~/.gradle/daemon ~/.gradle/native ~/.gradle/transforms ~/.gradle/jars-* 2>/dev/null
-        echo "Gradle cache cleared"
-      
+
     - name: Grant execute permission for gradlew
       run: chmod +x android/gradlew
-      
+
     - name: Sync to Android platform
       run: npx cap sync android
-      
+
     - name: Decode keystore for debug build
       if: github.event_name != 'pull_request'
       env:
@@ -148,11 +143,12 @@ jobs:
       with:
         distribution: 'temurin'
         java-version: '21'
-        
+        cache: 'gradle'
+
     - name: Setup Android SDK
       uses: android-actions/setup-android@v4
 
-    - name: Install compileSdk 36 + clear stale gradle caches
+    - name: Install compileSdk 36
       run: |
         echo "=== ANDROID_HOME=$ANDROID_HOME ==="
         ls $ANDROID_HOME/platforms/ 2>/dev/null || echo "(no platforms)"
@@ -160,18 +156,14 @@ jobs:
         yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install \
           "platforms;android-34" "platforms;android-36" \
           "build-tools;34.0.0" "build-tools;35.0.0" 2>&1 | tail -10
-        echo "After install:"
         ls $ANDROID_HOME/platforms/
-        echo "--- Clearing stale gradle caches ---"
-        rm -rf ~/.gradle/caches ~/.gradle/daemon ~/.gradle/native ~/.gradle/transforms ~/.gradle/jars-* 2>/dev/null
-        echo "Gradle cache cleared"
-      
+
     - name: Grant execute permission for gradlew
       run: chmod +x android/gradlew
-      
+
     - name: Sync to Android platform
       run: npx cap sync android
-      
+
     - name: Decode keystore
       if: github.event_name != 'pull_request'
       env:
