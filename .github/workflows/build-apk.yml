@@ -85,6 +85,18 @@ jobs:
           echo "ERROR: Failed to extract SHA1"
           echo "$keytool_output"
         fi
+
+        echo ""
+        echo "========================================"
+        echo "==== 微信开放平台应用签名（MD5）===="
+        echo "========================================"
+        md5_sig=$(keytool -exportcert -keystore android/app/release.keystore -alias "$KEY_ALIAS" -storepass "$KEYSTORE_PASSWORD" 2>/dev/null | md5sum | awk '{print $1}')
+        if [ -z "$md5_sig" ]; then
+          echo "ERROR: Failed to extract MD5 signature"
+        else
+          echo "$md5_sig"
+        fi
+        echo "======================================"
         echo "======================================"
         
     - name: Build Debug APK
@@ -227,6 +239,20 @@ jobs:
           echo "$SHA1_WITHOUT_COLON"
         else
           echo "ERROR: No SHA1 value to process"
+        fi
+        echo "======================================"
+        echo ""
+
+        # 微信开放平台应用签名（证书 MD5，32位无冒号）
+        echo ""
+        echo "========================================"
+        echo "===== 微信开放平台应用签名（MD5）====="
+        echo "========================================"
+        md5_sig=$(keytool -exportcert -keystore android/app/release.keystore -alias "$KEY_ALIAS" -storepass "$KEYSTORE_PASSWORD" 2>/dev/null | md5sum | awk '{print $1}')
+        if [ -z "$md5_sig" ]; then
+          echo "ERROR: Failed to extract MD5 signature"
+        else
+          echo "$md5_sig"
         fi
         echo "======================================"
         echo ""
