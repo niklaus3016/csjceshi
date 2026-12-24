@@ -511,10 +511,8 @@ public class CsjAdPlugin extends Plugin {
         int rewardGold = call.getInt("rewardGold", 100);
         int rewardDuration = call.getInt("rewardDuration", 30);
         // 可选：前端传入 slotId 用于多广告位测试，默认用激励视频商城 slot
-        String slotId = call.getString("slotId");
-        if (slotId == null || slotId.isEmpty()) {
-            slotId = MALL_REWARD_SLOT_ID;
-        }
+        String slotIdParam = call.getString("slotId");
+        final String slotId = (slotIdParam == null || slotIdParam.isEmpty()) ? MALL_REWARD_SLOT_ID : slotIdParam;
 
         if (!TTAdSdk.isSdkReady()) {
             call.reject("穿山甲SDK未就绪");
