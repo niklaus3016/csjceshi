@@ -29,7 +29,7 @@ export class CsjAdPluginWeb extends WebPlugin {
     return Promise.resolve();
   }
 
-  async openMallWithReward(_options?: { userId?: string; rewardGold?: number; rewardDuration?: number }): Promise<any> {
+  async openMallWithReward(_options?: { userId?: string; rewardGold?: number; rewardDuration?: number; slotId?: string }): Promise<any> {
     return Promise.reject(new Error('商城页仅支持 Android 原生端'));
   }
 

@@ -379,11 +379,11 @@ public class CsjAdPlugin extends Plugin {
     // ==================== 商城页（SaaS 闭环电商）====================
     // 文档: https://www.csjplatform.com/supportcenter/28746
     // 激励视频商城 slot=105078489（浏览返金币）
-    // 新插屏商城   slot=997851588（不发奖励）
+    // 新插屏商城   slot=105088889（GroMore 瀑布流，不发奖励）
     // SaaS 闭环安卓端 SDK 默认接入，无需额外配置
 
     private static final String MALL_REWARD_SLOT_ID = "105078489";
-    private static final String MALL_FULLSCREEN_SLOT_ID = "997851588";
+    private static final String MALL_FULLSCREEN_SLOT_ID = "105088889";
 
     private TTRewardVideoAd mMallRewardAd;
     private TTFullScreenVideoAd mMallFullscreenAd;
@@ -457,6 +457,7 @@ public class CsjAdPlugin extends Plugin {
             } catch (Exception ignored) {}
 
             Log.i(TAG, "[SAAS_DIAG] " + result.toString());
+            sendDebugLog("SAAS_DIAG", result.toString());  // 同步到前端 console，便于远程查看
         } catch (Exception e) {
             result.put("error", e.getMessage());
             Log.e(TAG, "[SAAS_DIAG] 诊断失败", e);
@@ -509,6 +510,11 @@ public class CsjAdPlugin extends Plugin {
         String userId = call.getString("userId");
         int rewardGold = call.getInt("rewardGold", 100);
         int rewardDuration = call.getInt("rewardDuration", 30);
+        // 可选：前端传入 slotId 用于多广告位测试，默认用激励视频商城 slot
+        String slotId = call.getString("slotId");
+        if (slotId == null || slotId.isEmpty()) {
+            slotId = MALL_REWARD_SLOT_ID;
+        }
 
         if (!TTAdSdk.isSdkReady()) {
             call.reject("穿山甲SDK未就绪");
@@ -520,7 +526,7 @@ public class CsjAdPlugin extends Plugin {
             return;
         }
 
-        sendDebugLog("MALL_REWARD", "加载激励视频商城 slot=" + MALL_REWARD_SLOT_ID + ", gold=" + rewardGold + ", duration=" + rewardDuration);
+        sendDebugLog("MALL_REWARD", "加载激励视频商城 slot=" + slotId + ", gold=" + rewardGold + ", duration=" + rewardDuration);
 
         activity.runOnUiThread(() -> {
             try {
@@ -528,7 +534,7 @@ public class CsjAdPlugin extends Plugin {
                 TTAdNative adNative = TTAdSdk.getAdManager().createAdNative(activity.getApplicationContext());
 
                 AdSlot.Builder builder = new AdSlot.Builder()
-                        .setCodeId(MALL_REWARD_SLOT_ID)
+                        .setCodeId(slotId)
                         .setAdLoadType(TTAdLoadType.LOAD)
                         .setRewardAmount(rewardGold)
                         .setRewardName("金币")
@@ -578,6 +584,7 @@ public class CsjAdPlugin extends Plugin {
                     }
                 });
             } catch (Exception e) {
+                sendDebugLog("MALL_REWARD", "加载异常: " + e.getMessage());
                 call.reject("加载异常: " + e.getMessage());
             }
         });
@@ -588,6 +595,7 @@ public class CsjAdPlugin extends Plugin {
         ad.setRewardAdInteractionListener(new TTRewardVideoAd.RewardAdInteractionListener() {
             @Override public void onAdShow() {
                 sendDebugLog("MALL_REWARD", "广告展示");
+                extractShowInfo(ad);  // 输出实际命中的 ECPM/ADN/slotId（对比兜底 vs 竞价）
                 notifyListeners("onMallShow", new JSObject());
             }
             @Override public void onAdVideoBarClick() {
@@ -610,7 +618,8 @@ public class CsjAdPlugin extends Plugin {
             }
             @Override public void onRewardVerify(boolean rewardVerify, int rewardAmount, String rewardName, int errorCode, String errorMsg) {}
             @Override public void onRewardArrived(boolean isRewardValid, int rewardType, Bundle extraInfo) {
-                sendDebugLog("MALL_REWARD", "奖励到达 valid=" + isRewardValid);
+                int amount = extraInfo != null ? extraInfo.getInt("reward_amount", 0) : 0;
+                sendDebugLog("MALL_REWARD", "奖励到达 valid=" + isRewardValid + ", type=" + rewardType + ", amount=" + amount);
                 JSObject r = new JSObject();
                 r.put("rewardVerify", isRewardValid);
                 r.put("rewardType", rewardType);
@@ -704,6 +713,7 @@ public class CsjAdPlugin extends Plugin {
                     }
                 });
             } catch (Exception e) {
+                sendDebugLog("MALL_FULL", "加载异常: " + e.getMessage());
                 call.reject("加载异常: " + e.getMessage());
             }
         });

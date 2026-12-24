@@ -1504,24 +1504,36 @@ const submitWithdraw = async () => {
 
 // ==================== 抖音商城（SaaS 闭环电商）测试入口 ====================
 // 文档: https://www.csjplatform.com/supportcenter/28746
-// 激励视频商城 slot=105078489（看广告 + 浏览返金币）
-// 新插屏商城   slot=997851588（直接进商城，不发奖励）
+// 激励视频商城测试：4 个广告位对比（兜底/竞价 × 有/无奖励）
+// 穿山甲兜底（无奖励）：105089612
+// 穿山甲兜底（有奖励）：105087579
+// 穿山甲竞价（无奖励）：105089113
+// 穿山甲竞价（有奖励）：105078489
+const MALL_TEST_SLOTS = [
+  { label: 'A', slotId: '105089612', desc: '兜底无奖励' },
+  { label: 'B', slotId: '105087579', desc: '兜底有奖励' },
+  { label: 'C', slotId: '105089113', desc: '竞价无奖励' },
+  { label: 'D', slotId: '105078489', desc: '竞价有奖励' },
+];
 const isMallLoading = ref(false);
 const mallLoadingText = ref('');
 const mallError = ref('');
 
-const openMallWithReward = async () => {
+const openMallWithReward = async (slotId?: string) => {
   if (isMallLoading.value) return;
+  const targetSlot = slotId || MALL_TEST_SLOTS[0].slotId;
   isMallLoading.value = true;
   mallLoadingText.value = '加载激励视频商城...';
   mallError.value = '';
+  console.log('[MALL] 请求激励视频商城 slot=' + targetSlot);
   try {
     const result = await CsjAd.openMallWithReward({
       userId: userId.value || empId.value,
       rewardGold: 100,
       rewardDuration: 30,
+      slotId: targetSlot,
     });
-    console.log('[MALL] 激励视频商城关闭:', result);
+    console.log('[MALL] 激励视频商城关闭 slot=' + targetSlot + ':', result);
     if (result?.rewardVerify) {
       alert(`🎉 商城奖励到账！+${result.rewardAmount || 100} 金币`);
     }
@@ -1588,24 +1600,27 @@ const openMallNoReward = async () => {
         </div>
         <div class="grid grid-cols-2 gap-3">
           <button
-            @click="openMallWithReward"
-            :disabled="isMallLoading"
+            v-for="slot in MALL_TEST_SLOTS"
+            :key="slot.label"
+            @click="openMallWithReward(slot.slotId)"
+            :disabled="isMallLoading || !slot.slotId"
             class="flex flex-col items-center justify-center py-3 px-2 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg shadow-amber-500/20"
           >
             <Gift class="w-5 h-5 text-white mb-1" />
-            <span class="text-xs font-bold text-white">逛商城赢金币</span>
-            <span class="text-[9px] text-amber-100 mt-0.5">激励视频版</span>
-          </button>
-          <button
-            @click="openMallNoReward"
-            :disabled="isMallLoading"
-            class="flex flex-col items-center justify-center py-3 px-2 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 hover:from-blue-400 hover:to-purple-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg shadow-blue-500/20"
-          >
-            <ShoppingBag class="w-5 h-5 text-white mb-1" />
-            <span class="text-xs font-bold text-white">抖音商城</span>
-            <span class="text-[9px] text-blue-100 mt-0.5">插屏版</span>
+            <span class="text-xs font-bold text-white">逛商城赢金币 {{ slot.label }}</span>
+            <span class="text-[9px] text-amber-100 mt-0.5">{{ slot.desc }}</span>
+            <span class="text-[8px] text-amber-200/70 mt-0.5 font-mono">{{ slot.slotId }}</span>
           </button>
         </div>
+        <button
+          @click="openMallNoReward"
+          :disabled="isMallLoading"
+          class="mt-3 w-full flex flex-col items-center justify-center py-3 px-2 rounded-xl bg-gradient-to-br from-blue-500 to-purple-600 hover:from-blue-400 hover:to-purple-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg shadow-blue-500/20"
+        >
+          <ShoppingBag class="w-5 h-5 text-white mb-1" />
+          <span class="text-xs font-bold text-white">抖音商城</span>
+          <span class="text-[9px] text-blue-100 mt-0.5">插屏版 · 105088889</span>
+        </button>
         <p v-if="mallLoadingText" class="mt-2 text-center text-[10px] text-pink-300 animate-pulse">{{ mallLoadingText }}</p>
         <p class="mt-2 text-[9px] text-zinc-500 text-center">浏览/下单全在 APP 内完成，不跳抖音</p>
       </div>

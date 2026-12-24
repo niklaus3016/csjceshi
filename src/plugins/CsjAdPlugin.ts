@@ -10,7 +10,7 @@ export interface CsjAdPlugin {
 
   // ===== 抖音商城（SaaS 闭环电商）=====
   /** 激励视频商城：看完广告进商城落地页，浏览/下单返金币（自动 load+show） */
-  openMallWithReward(options?: { userId?: string; rewardGold?: number; rewardDuration?: number }): Promise<any>;
+  openMallWithReward(options?: { userId?: string; rewardGold?: number; rewardDuration?: number; slotId?: string }): Promise<any>;
   /** 新插屏商城：直接全屏打开商城落地页，不发奖励（自动 load+show） */
   openMallNoReward(): Promise<any>;
 }
