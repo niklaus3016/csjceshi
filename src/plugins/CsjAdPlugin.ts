@@ -13,6 +13,8 @@ export interface CsjAdPlugin {
   openMallWithReward(options?: { userId?: string; rewardGold?: number; rewardDuration?: number; slotId?: string }): Promise<any>;
   /** 新插屏商城：直接全屏打开商城落地页，不发奖励（自动 load+show） */
   openMallNoReward(): Promise<any>;
+  /** 系统浏览器打开外部链接（CPS 推广链接），由浏览器转拉抖音 App */
+  openExternalUrl(options: { url: string }): Promise<void>;
 }
 
 const CsjAd = registerPlugin<CsjAdPlugin>('CsjAd', {

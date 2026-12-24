@@ -2339,3 +2339,78 @@ export async function getLotteryHistory(page: number = 1, limit: number = 20): P
     };
   }
 }
+
+// CPS 电商联盟订单相关接口
+
+export interface CpsOrder {
+  order_id: string;
+  product_id: string;
+  product_name: string;
+  product_img: string;
+  media_type_name: string;   // Live-直播间 / ProductDetail-商品详情 / ActivityMaterial-活动页
+  material_id: string;       // 活动页订单有值，其余为空串
+  shop_name: string;
+  item_num: number;
+  author_account: string;
+  ads_attribution: string;   // intersect-跨播 / directIn-直推
+  total_pay_amount: number;          // 分
+  total_pay_amount_yuan: number;     // 元
+  estimated_commission: number;      // 分（会变化，不可用于结算）
+  estimated_commission_yuan: number;
+  ads_real_commission: number;       // 分（仅 SETTLE 状态有效）
+  ads_real_commission_yuan: number;
+  split_rate: number;
+  flow_point: string;        // PAY_SUCC / CONFIRM / SETTLE / REFUND
+  status_text: string;
+  after_sales_status: number; // 1-无售后 2-产生退款
+  pay_success_time: string;
+  confirm_time: string;
+  settle_time: string;
+  refund_time: string;
+  update_time: string;
+  created_at: string;
+}
+
+export interface CpsOrdersPage {
+  list: CpsOrder[];
+  has_more: boolean;
+  next_cursor: string;
+}
+
+export interface CpsOrdersSummary {
+  total_orders: number;
+  settled_orders: number;
+  refund_orders: number;
+  estimated_commission: number;      // 分
+  estimated_commission_yuan: number;
+  settle_commission: number;         // 分
+  settle_commission_yuan: number;
+}
+
+export type CpsOrderStatus = 'PAY_SUCC' | 'CONFIRM' | 'SETTLE' | 'REFUND';
+
+/** 订单来源：商品详情 / 直播间 / 活动页 */
+export type CpsMediaType = 'ProductDetail' | 'Live' | 'ActivityMaterial';
+
+/**
+ * 获取 CPS 订单列表（渠道总订单，每 10 分钟同步一次，含商品/直播间/活动页三类）
+ * @param cursor 翻页游标，首页不传
+ * @param status 状态筛选
+ * @param pageSize 每页条数，默认 20
+ * @param mediaType 来源筛选，不传 = 全部
+ */
+export async function getCpsOrders(cursor?: string, status?: CpsOrderStatus, pageSize: number = 20, mediaType?: CpsMediaType): Promise<ApiResponse<CpsOrdersPage>> {
+  const params = new URLSearchParams();
+  params.set('page_size', String(pageSize));
+  if (cursor) params.set('cursor', cursor);
+  if (status) params.set('status', status);
+  if (mediaType) params.set('media_type', mediaType);
+  return await apiRequest<CpsOrdersPage>(`/api/cps/orders?${params.toString()}`);
+}
+
+/**
+ * 获取 CPS 订单汇总统计
+ */
+export async function getCpsOrdersSummary(): Promise<ApiResponse<CpsOrdersSummary>> {
+  return await apiRequest<CpsOrdersSummary>('/api/cps/orders/summary');
+}

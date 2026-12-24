@@ -1,6 +1,8 @@
 package com.hxmj.app;
 
 import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 
@@ -715,5 +717,31 @@ public class CsjAdPlugin extends Plugin {
                 call.reject("加载异常: " + e.getMessage());
             }
         });
+    }
+
+    /**
+     * 外部浏览器打开链接（CPS 推广链接等）：Intent 拉起系统浏览器，
+     * 由浏览器转拉抖音 App；WebView 内直接跳转会拦截 deeplink。
+     */
+    @PluginMethod
+    public void openExternalUrl(PluginCall call) {
+        String url = call.getString("url");
+        if (url == null || url.isEmpty()) {
+            call.reject("url 不能为空");
+            return;
+        }
+        Activity activity = getActivity();
+        if (activity == null) {
+            call.reject("Activity 为空");
+            return;
+        }
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            activity.startActivity(intent);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("打开失败: " + e.getMessage());
+        }
     }
 }

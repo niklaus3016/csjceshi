@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
-import { Coins, History, PlayCircle, LogOut, TrendingUp, Wallet, CreditCard, Trophy, Gift, Ticket, Smartphone, Crown, Medal, Sparkles, ShoppingBag } from 'lucide-vue-next';
+import { Coins, History, PlayCircle, LogOut, TrendingUp, Wallet, CreditCard, Trophy, Gift, Ticket, Smartphone, Crown, Medal, Sparkles, ShoppingBag, Radio, Megaphone } from 'lucide-vue-next';
 import { getUserInfo, rewardGold, getGoldLogs, getTodayGoldStats, recordLogin, getLoginStats, submitWithdrawRequest, getWithdrawStatus, getWithdrawRecords, getWeeklyBonusProgress, claimWeeklyBonus, recordActivity, getPoolStatus, recordAdView, getUserTickets, getUserRedPacketRecords, claimRedPacket, getDeviceStatus, updateDeviceRecord, getDeviceConfig, getCurrentLotteryTickets, getTodayRanking, getYesterdayRanking, getMonthTopDaily, getWelfareLotteryInfo, type WithdrawRecord } from '../api/apiService';
 import { useAdManager } from '../composables/useAdManager';
 import CsjAd from '../plugins/CsjAdPlugin';
@@ -2597,6 +2597,7 @@ const openMallNoReward = async () => {
           <TrendingUp class="w-6 h-6 mb-1" />
           <span class="text-xs font-medium">电子手工</span>
         </router-link>
+        <!-- 暂时隐藏：幸运彩票 / 福利抽奖 / 手机核销
         <router-link 
           to="/lottery" 
           class="flex flex-col items-center transition-all duration-300 relative"
@@ -2622,14 +2623,41 @@ const openMallNoReward = async () => {
             {{ welfareLotteryChances > 99 ? '99+' : welfareLotteryChances }}
           </span>
         </router-link>
-        <router-link 
-          to="/phone-verification" 
+        -->
+        <router-link
+          to="/douyin-mall"
+          class="flex flex-col items-center transition-all duration-300"
+          :class="$route.path === '/douyin-mall' ? 'text-emerald-400 scale-105' : 'text-zinc-400 hover:text-zinc-300'"
+        >
+          <ShoppingBag class="w-6 h-6 mb-1" />
+          <span class="text-xs font-medium">抖音精选</span>
+        </router-link>
+        <router-link
+          to="/live-promo"
+          class="flex flex-col items-center transition-all duration-300"
+          :class="$route.path === '/live-promo' ? 'text-emerald-400 scale-105' : 'text-zinc-400 hover:text-zinc-300'"
+        >
+          <Radio class="w-6 h-6 mb-1" />
+          <span class="text-xs font-medium">直播间</span>
+        </router-link>
+        <router-link
+          to="/activity-promo"
+          class="flex flex-col items-center transition-all duration-300"
+          :class="$route.path === '/activity-promo' ? 'text-emerald-400 scale-105' : 'text-zinc-400 hover:text-zinc-300'"
+        >
+          <Megaphone class="w-6 h-6 mb-1" />
+          <span class="text-xs font-medium">活动页</span>
+        </router-link>
+        <!-- 暂时隐藏：手机核销
+        <router-link
+          to="/phone-verification"
           class="flex flex-col items-center transition-all duration-300"
           :class="$route.path === '/phone-verification' ? 'text-emerald-400 scale-105' : 'text-zinc-400 hover:text-zinc-300'"
         >
           <Smartphone class="w-6 h-6 mb-1" />
           <span class="text-xs font-medium">手机核销</span>
         </router-link>
+        -->
       </div>
     </div>
   </div>

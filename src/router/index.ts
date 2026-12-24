@@ -5,6 +5,9 @@ import Lottery from '../pages/Lottery.vue';
 import LotteryDetail from '../pages/LotteryDetail.vue';
 import PhoneVerification from '../pages/PhoneVerification.vue';
 import WelfareLottery from '../pages/WelfareLottery.vue';
+import DouyinMall from '../pages/DouyinMall.vue';
+import CpsOrders from '../pages/CpsOrders.vue';
+import PromoList from '../pages/PromoList.vue';
 
 const routes = [
   {
@@ -17,6 +20,10 @@ const routes = [
   { path: '/lottery-detail', name: 'LotteryDetail', component: LotteryDetail, beforeEnter: (to, from, next) => { const empId = localStorage.getItem('empId'); if (!empId) { next('/login'); } else { next(); } }, },
   { path: '/phone-verification', name: 'PhoneVerification', component: PhoneVerification, beforeEnter: (to, from, next) => { const empId = localStorage.getItem('empId'); if (!empId) { next('/login'); } else { next(); } }, },
   { path: '/welfare-lottery', name: 'WelfareLottery', component: WelfareLottery, beforeEnter: (to, from, next) => { const empId = localStorage.getItem('empId'); if (!empId) { next('/login'); } else { next(); } }, },
+  { path: '/douyin-mall', name: 'DouyinMall', component: DouyinMall, beforeEnter: (to, from, next) => { const empId = localStorage.getItem('empId'); if (!empId) { next('/login'); } else { next(); } }, },
+  { path: '/cps-orders', name: 'CpsOrders', component: CpsOrders, beforeEnter: (to, from, next) => { const empId = localStorage.getItem('empId'); if (!empId) { next('/login'); } else { next(); } }, },
+  { path: '/live-promo', name: 'LivePromo', component: PromoList, props: { kind: 'live' }, beforeEnter: (to, from, next) => { const empId = localStorage.getItem('empId'); if (!empId) { next('/login'); } else { next(); } }, },
+  { path: '/activity-promo', name: 'ActivityPromo', component: PromoList, props: { kind: 'activity' }, beforeEnter: (to, from, next) => { const empId = localStorage.getItem('empId'); if (!empId) { next('/login'); } else { next(); } }, },
 ];
 
 const router = createRouter({

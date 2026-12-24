@@ -25,3 +25,4 @@ GDT_unionNormal_Android_SDK_*/
 
 # site_config reference files in root (copy to assets/ before build)
 /site_config_*
+.cps/
